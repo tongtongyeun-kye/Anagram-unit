@@ -220,7 +220,7 @@ button:focus-visible,
    모두 표시 크기의 2배로 만들어 둬서 무대가 확대돼도 흐릿해지지 않는다 */
 .kit-ico{height:28px;width:auto;vertical-align:-7px;}
 #btn-hint .kit-ico{height:32px;vertical-align:-9px;margin-right:6px;}
-.badge .kit-ico{height:26px;vertical-align:-6px;margin-right:4px;}
+.badge .kit-ico{height:32px;vertical-align:-8px;margin-right:6px;}
 /* 확장 에셋 : 게임 버튼 안의 돋보기·열쇠·화살표 */
 .g-btn .kit-ico{height:30px;vertical-align:-8px;margin-right:6px;}
 /* 화살표는 가로로 길어서 높이를 낮게 잡아야 글자와 균형이 맞는다 */
@@ -230,7 +230,7 @@ button:focus-visible,
 .flip{transform:scaleX(-1);}
 /* 뜻 힌트 줄 앞의 놋쇠 전구 배지 */
 #meaning-line .kit-ico{height:34px;vertical-align:-9px;margin-right:8px;}
-.cp-lock img{height:26px;width:auto;display:block;}
+.cp-lock img{height:32px;width:auto;display:block;}
 .word-audio-btn img{height:22px;width:auto;}
 /* 엔딩 화면 자물쇠 */
 #end-lock img{height:95px;width:auto;display:block;margin:0 auto;}
@@ -283,7 +283,8 @@ button:focus-visible,
    그림을 얹지 않고 '재질'만으로 탐정 사무소 분위기를 낸다.
    ① 사건 서류의 옅은 괘선  ② 책상 나무결  ③ 왼쪽 위에서 드는 램프빛
    모두 아주 옅어서 글자판을 읽는 데 방해가 되지 않는다 */
-#screen-game{padding:76px 34px 20px;
+/* 아래 진행 결과 띠가 테두리에 붙어 보이지 않도록 아래 여백을 위쪽 바와 비슷하게 둔다 */
+#screen-game{padding:72px 34px 40px;
   background:
     repeating-linear-gradient(0deg, rgba(74,47,27,.030) 0 1px, transparent 1px 27px),
     repeating-linear-gradient(90deg, rgba(74,47,27,.018) 0 1px, transparent 1px 61px),
@@ -292,8 +293,8 @@ button:focus-visible,
 /* 배지·진행바는 놋쇠 명판처럼 : 위쪽에 얇은 빛줄, 아래쪽에 옅은 그늘을 안쪽으로 넣어
    납작한 색면이 아니라 두께가 있는 판으로 보이게 한다 */
 .badge{background:linear-gradient(180deg,#FCF3E2,var(--parchment));
-  border:3px solid var(--wood-dk);border-radius:16px;padding:8px 18px;
-  font-family:var(--font-display);font-size:20px;white-space:nowrap;
+  border:3px solid var(--wood-dk);border-radius:18px;padding:12px 22px;
+  font-family:var(--font-display);font-size:25px;white-space:nowrap;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 6px rgba(74,47,27,.10),var(--shadow);}
 /* 한 자리에서 두 자리로 늘어나는 숫자(단서 9 -> 10, 점수 7 -> 14)는 자리를 미리 잡아 둔다.
    .game-top 은 한 줄이고 가운데 .code-progress 가 flex:1 로 남는 폭을 쓰므로,
@@ -302,22 +303,22 @@ button:focus-visible,
 .badge .num2{min-width:2ch;}   /* 단서 번호 : 최대 10 */
 .badge .num3{min-width:3ch;}   /* 점수 : 한 문제 최대 12점이라 다 맞히면 세 자리까지 간다 */
 /* Code Progress : 비밀번호를 한 자리씩 알아내는 느낌의 칸 (10.png 모티프) */
-.code-progress{flex:1;display:flex;align-items:center;gap:10px;
+.code-progress{flex:1;display:flex;align-items:center;gap:8px;
   background:linear-gradient(180deg,#FCF3E2,var(--parchment));
-  border:3px solid var(--wood-dk);border-radius:16px;padding:8px 16px;
+  border:3px solid var(--wood-dk);border-radius:18px;padding:10px 14px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 6px rgba(74,47,27,.10),var(--shadow);}
-.code-progress .cp-label{font-family:var(--font-body);font-size:15px;color:var(--brown-lt);white-space:nowrap;letter-spacing:1px;}
+.code-progress .cp-label{font-family:var(--font-body);font-size:19px;color:var(--brown-lt);white-space:nowrap;letter-spacing:1px;}
 /* 칸이 'Code Progress' 글자·자물쇠 그림에 닿지 않도록 좌우에 여백을 남겨 둔다 */
-.cp-slots{flex:1;display:flex;justify-content:center;gap:7px;padding:0 8px;}
+.cp-slots{flex:1;display:flex;justify-content:center;gap:8px;padding:0 4px;}
 /* 금고 다이얼 창 : 어두운 안쪽에 놋쇠 테두리.
    ── 가로폭 ──
    flex 로 남는 공간을 열 칸이 똑같이 나눠 가지되, max-width 로 46px 에서 멈춘다.
    (띠 안쪽에 열 칸 몫으로 한 칸당 53px 쯤 남지만 '조금씩만' 늘리는 게 목적이라 46px 로 끊었다)
    폭이 예상보다 좁은 경우에도 min-width 34px 아래로는 줄지 않으므로,
    양옆 글자와 자물쇠를 밀어내는 일은 생기지 않는다 */
-.cp-cell{flex:1 1 34px;min-width:34px;max-width:46px;height:36px;border-radius:7px;
+.cp-cell{flex:1 1 40px;min-width:38px;max-width:58px;height:46px;border-radius:8px;
   border:2px solid var(--rose-gold-dk);background:#4A2F1B;color:#9C8871;
-  font-family:var(--font-display);font-size:22px;
+  font-family:var(--font-display);font-size:28px;
   display:flex;align-items:center;justify-content:center;
   box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transition:color .3s,background .3s,box-shadow .3s;}
 /* 알아낸 자리 : 키트 진행바처럼 파스텔 칸이 하나씩 채워진다 */
@@ -413,7 +414,7 @@ button:focus-visible,
   border:3px solid var(--wood-dk);border-radius:16px;
   padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap;min-height:54px;align-items:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 6px rgba(74,47,27,.10),var(--shadow);}
-.result-strip .rs-label{font-size:17px;color:var(--brown-lt);margin-right:10px;padding-right:12px;
+.result-strip .rs-label{font-size:18px;color:var(--brown-lt);margin-right:10px;padding-right:12px;
   border-right:2px solid rgba(169,114,47,.35);letter-spacing:.5px;}
 /* 아이콘 없이 색깔로만 맞고 틀림을 구분한다. 아이콘(20px + 여백 5px)이 빠진 만큼
    글자를 17 → 19px 로 키웠다.
@@ -474,18 +475,23 @@ button:focus-visible,
 
 /* How to Play */
 /* 설명이 길어 세로로 넘치던 것을 두 단 배치로 바꿔 한 화면에 담는다 (스크롤 없음) */
-.howto-box{max-width:1120px;text-align:left;max-height:672px;padding:26px 40px;}
+/* 타이틀에서 열면 아래 버튼 두 개까지 들어가야 하므로 무대(720px) 안에 맞게 세로를 줄였다.
+   그래도 넘치면 잘리지 않고 팝업 안에서 스크롤된다 */
+.howto-box{max-width:1120px;text-align:left;max-height:700px;overflow-y:auto;padding:18px 40px 20px;}
+.howto-box h2{margin:2px 0 4px;}
+.howto-box .learning-goal{margin:6px 0 2px;}
+.howto-box .p-btns{display:flex;justify-content:center;gap:14px;}
 /* 설명 글이 빽빽해 답답해 보여서 줄과 항목 사이를 넉넉히 띄웠다.
    (max-height 672px 안에 스크롤 없이 들어가는 선까지만) */
-.howto-cols{columns:2;column-gap:38px;margin-top:20px;}
+.howto-cols{columns:2;column-gap:38px;margin-top:12px;}
 .howto-cols h3{break-after:avoid;margin-top:0;}
-.howto-cols ul{break-inside:avoid;margin-bottom:16px;}
+.howto-cols ul{break-inside:avoid;margin-bottom:10px;}
 /* 제목과 목록을 한 덩어리로 묶어 단 사이에서 쪼개지지 않게 한다 */
 .howto-sec{display:inline-block;width:100%;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;}
 .howto-box h2{text-align:center;color:#A65A52;}
-.howto-box h3{font-family:var(--font-display);font-size:22px;color:#4A2F1B;margin:16px 0 8px;}
-.howto-box p,.howto-box li{font-family:var(--font-body);font-size:19px;line-height:1.7;color:var(--brown);}
-.howto-box li{margin-bottom:7px;}
+.howto-box h3{font-family:var(--font-display);font-size:22px;color:#4A2F1B;margin:10px 0 6px;}
+.howto-box p,.howto-box li{font-family:var(--font-body);font-size:18px;line-height:1.55;color:var(--brown);}
+.howto-box li{margin-bottom:5px;}
 .howto-box ul{padding-left:22px;}
 
 /* 학습 목표 */
@@ -498,7 +504,7 @@ button:focus-visible,
 .learning-goal b{color:#A65A52;}
 
 /* How to Play 하단 버튼 */
-.howto-box .p-btns{margin-top:18px;}
+.howto-box .p-btns{margin-top:12px;}
 .howto-box .p-btns .p-btn{margin:0;}
 /* Game Start 는 이 팝업의 주 버튼이라 한 톤 진하게 — 글자도 또렷하게 */
 .p-btn.go{background:linear-gradient(180deg,#C98488,#B06C74);border-color:#93555E;color:#FFF4F0;
