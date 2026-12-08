@@ -598,7 +598,10 @@ button:focus-visible,
 .popup.practice .p-word{color:#4A2F1B;}
 #pr-input{display:block;width:78%;margin:14px auto 2px;padding:11px 16px;font-size:22px;
   font-family:var(--font-body);text-align:center;border-radius:14px;border:3px solid var(--wood-dk);
-  background:var(--cream);color:var(--brown);}
+  background:var(--cream);color:var(--brown);
+  /* 태블릿 자판은 단어를 '조합 중'인 동안 대문자를 그대로 넣는데, 그동안은 소문자로
+     바꾸는 코드(철자 칸은 늘 소문자로)가 손대지 않는다. 화면에는 늘 소문자로 보이게 한다 */
+  text-transform:lowercase;}
 #pr-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(226,193,107,.45);}
 #pr-msg{min-height:34px;}
 #pr-msg.ok{color:#4A6B45;}
