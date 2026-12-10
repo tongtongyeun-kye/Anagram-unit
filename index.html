@@ -1077,13 +1077,37 @@ function laterInGame(fn,ms){
 }
 function clearGameTimers(){gameTimers.forEach(id=>clearTimeout(id));gameTimers=[];}
 
+/* ── 멈춤 이유 목록과 대기 작업 (규칙 2·3·4) ──
+   이 게임에는 흐르는 시간이 없고, 멈추는 것은 '게임이 스스로 띄우는 팝업'과 '자동 발음'이다.
+   다른 팝업이 떠 있는 동안에는 그것들이 끼어들지 않고 기다렸다가, 팝업이 모두 닫히면 이어서 실행된다.
+   팝업이 열리고 닫히는 것은 아래 syncPopupPause 가 지켜보고 'popup' 이유를 켜고 끈다 */
+const pauseReasons=new Set();
+let waitingJobs=[];
+function pauseFor(reason){pauseReasons.add(reason);}
+function resumeFor(reason){
+  if(!pauseReasons.delete(reason))return;
+  if(pauseReasons.size===0){const jobs=waitingJobs;waitingJobs=[];jobs.forEach(job=>job());}
+}
+function popupIsOpen(){return !!document.querySelector('.overlay.show');}
+function whenRunning(fn){
+  if(pauseReasons.size===0&&!popupIsOpen())fn();else waitingJobs.push(fn);
+}
+function syncPopupPause(){if(popupIsOpen())pauseFor('popup');else resumeFor('popup');}
+/* 화면이 바뀌는 모든 길(홈·뒤로·나가기·다시 시작)의 맨 앞 (rawShow 가 부른다) */
+function cleanUpBeforeLeave(){
+  clearGameTimers();
+  stopSpokenAudio();
+  document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
+  pauseReasons.clear();waitingJobs=[];
+  unlockResultVoice();
+}
+
 /* ══════════ 화면 전환 + 뒤로/앞으로 ══════════ */
 const screens=['screen-title','screen-major','screen-sub','screen-game','screen-end','screen-review'];
 // 인트로 음악이 나오는 화면들 (주제를 다 고르고 게임 화면으로 넘어가면 배경음악으로 바뀐다)
 const INTRO_MUSIC_SCREENS=['screen-title','screen-major','screen-sub'];
 function rawShow(id){
-  clearGameTimers();   // 이전 화면에서 예약된 팝업 띄우기 등을 취소한다
-  stopSpokenAudio();   // 나가는 화면에서 나던 단어 발음·효과음을 끊는다
+  cleanUpBeforeLeave();   // 예약된 팝업·발음·떠 있는 팝업·멈춤 이유를 모두 정리한다
   screens.forEach(s=>document.getElementById(s).classList.toggle('active',s===id));
   playBgm(INTRO_MUSIC_SCREENS.includes(id)?'intro':'main');
   updateNavButtonStates();
@@ -1180,7 +1204,7 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopImmediatePropagation();
 },true);
 document.querySelectorAll('.overlay').forEach(o=>{
-  new MutationObserver(syncTopNavVisibility).observe(o,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{syncTopNavVisibility();syncPopupPause();}).observe(o,{attributes:true,attributeFilter:['class']});
 });
 
 /* How to Play 팝업
@@ -1847,7 +1871,7 @@ function keyCancel(){
 }
 
 function tileKeydown(e,t){
-  if(submitted)return;
+  if(submitted||popupIsOpen())return;   // 팝업이 떠 있으면 게임 키는 무시한다
   const from=t.dataset.from, idx=+t.dataset.idx;
   if(e.key==='Enter'||e.key===' '){
     e.preventDefault();
@@ -1863,7 +1887,7 @@ function tileKeydown(e,t){
   }
 }
 function slotKeydown(e,d){
-  if(submitted)return;
+  if(submitted||popupIsOpen())return;
   if(e.key!=='Enter'&&e.key!==' ')return;
   e.preventDefault();
   if(keyHeld)keyPlace(+d.dataset.idx);
@@ -2120,16 +2144,21 @@ document.getElementById('btn-submit').onclick=()=>{
      (updateHUD 안의 updateCodeSlots() 는 아직 round 기준이라 여기서 한 칸 더 채운다) */
   updateCodeSlots(round+1);
   // 칸이 다 채워진 뒤에 결과 팝업을 띄운다. 화면을 나가면 취소된다
-  laterInGame(()=>{ov.classList.add('show');focusIntoPopup();},ok?RESULT_DELAY_OK:RESULT_DELAY_NO);
+  // 그 사이 다른 팝업(나가기 확인·도움말)이 떠 있으면 겹치지 않게 그것이 닫힐 때까지 기다린다
+  laterInGame(()=>whenRunning(()=>{ov.classList.add('show');focusIntoPopup();}),ok?RESULT_DELAY_OK:RESULT_DELAY_NO);
   /* 맞든 틀리든 단어 발음을 저절로 한 번 들려준다 (아이들이 듣기 버튼을 따로 누르지 않아서).
      효과음과 겹치지 않게 팝업이 뜨고 조금 뒤에 읽는다.
      학습 효과를 위해 발음이 끝까지 나오기 전에는 [다음 문제]·✕·바깥 클릭·Esc 로 넘어갈 수 없다.
      더 듣고 싶으면 팝업의 듣기 버튼을 누르면 된다 */
   lockResultVoice();
-  laterInGame(()=>{
-    if(!ov.classList.contains('show')){unlockResultVoice();return;}
+  laterInGame(()=>whenRunning(()=>{
+    // 결과 팝업이 아직 안 떴으면(다른 팝업을 기다리는 중) 발음도 팝업이 뜬 뒤에 이어서 한다
+    if(!ov.classList.contains('show')){
+      waitingJobs.push(()=>{if(ov.classList.contains('show'))playWordAudio(en,rpAudio).then(unlockResultVoice);else unlockResultVoice();});
+      return;
+    }
     playWordAudio(en,rpAudio).then(unlockResultVoice);
-  },(ok?RESULT_DELAY_OK:RESULT_DELAY_NO)+AUTO_VOICE_DELAY);
+  }),(ok?RESULT_DELAY_OK:RESULT_DELAY_NO)+AUTO_VOICE_DELAY);
 };
 // ▼ 결과 팝업이 뜬 뒤 단어 발음이 나오기까지 기다리는 시간 (밀리초)
 const AUTO_VOICE_DELAY=1100;
@@ -2375,6 +2404,8 @@ function closeModal(){dismissTopOverlay();}   // 팝업의 ✕ 버튼이 부르�
 document.addEventListener('click',e=>{
   if(!openOverlayEls().length)return;
   const t=e.target;
+  // 상단바(흐려진 ▶ 포함)를 누른 것은 '바깥 클릭'이 아니다 — 팝업 중에는 아무 일도 없어야 한다
+  if(t.closest&&t.closest('#top-nav-bar'))return;
   if(t.closest&&(t.closest('.popup')||t.closest('button, a, input, select, textarea, label')))return;
   dismissTopOverlay();
 });
