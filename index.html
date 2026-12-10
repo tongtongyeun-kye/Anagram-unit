@@ -1213,6 +1213,7 @@ document.querySelectorAll('.overlay').forEach(o=>{
 const howtoOverlay=document.getElementById('howto-overlay');
 const howtoBtn=document.getElementById('btn-howto-close');
 function openHowto(){
+  if(popupIsOpen())return;   // 팝업은 한 번에 하나 (규칙 2)
   const atTitle=curScreen()==='screen-title';
   document.getElementById('howto-buttons').style.display=atTitle?'flex':'none';
   // ✕ 는 어느 경우에나 보여 준다 (모든 팝업에 닫기 버튼이 하나씩 있도록)
