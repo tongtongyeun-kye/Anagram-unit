@@ -1306,7 +1306,7 @@ let audioUnlocked=false;   // 브라우저가 소리 재생을 허용했는지 �
 // 화면이 가려져 있는지 (태블릿 화면을 껐거나 다른 창으로 옮겼을 때) — 아래 setPageHidden 참고
 let pageHidden=false;
 bgmTracks.main.volume=.25;
-bgmTracks.intro.volume=.25;
+bgmTracks.intro.volume=.4;   // 인트로 배경음은 7개 게임 모두 0.4 로 맞춘다
 
 // 잠금 해제 전에는 음소거 상태로 재생(대부분의 브라우저가 음소거 자동재생은 허용함)
 function syncBgmAudio(audio){
